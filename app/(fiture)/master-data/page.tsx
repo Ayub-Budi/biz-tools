@@ -1,5 +1,9 @@
+"use client";
+import { useState } from "react";
 import Button from "@/components/button";
 import Icon from "@/components/partial/icon";
+import Modal from "@/components/partial/modal";
+import Input from "@/components/input";
 
 const Card = ({ name, desc }: Readonly<{ name: string; desc: string }>) => {
   return (
@@ -13,6 +17,8 @@ const Card = ({ name, desc }: Readonly<{ name: string; desc: string }>) => {
   );
 };
 export default function MasterDataPage() {
+  const [showModalAddCategory, setShowModalAddCategory] = useState(false);
+  const [showModalAddGondola, setShowModalAddGondola] = useState(false);
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
@@ -21,7 +27,7 @@ export default function MasterDataPage() {
             <h2 className="text-2xl font-bold">Daftar Katagori</h2>
             <p>Ini adalah halaman daftar kategori.</p>
           </div>
-          <Button type="primary">Tambah Kategori</Button>
+          <Button type="primary" onClick={() => setShowModalAddCategory(true)}>Tambah Kategori</Button>
         </div>
         <div className="grid grid-cols-3 gap-6">
           <Card name="Kategori 1" desc="Deskripsi kategori 1" />
@@ -38,7 +44,7 @@ export default function MasterDataPage() {
             <h2 className="text-2xl font-bold">Daftar Gondola/Rak</h2>
             <p>Ini adalah halaman daftar gondola/rak.</p>
           </div>
-          <Button type="primary">Tambah Gondola/Rak</Button>
+          <Button type="primary" onClick={() => setShowModalAddGondola(true)}>Tambah Gondola/Rak</Button>
         </div>
         <div className="grid grid-cols-3 gap-6">
           <Card name="Gondola/Rak 1" desc="Deskripsi gondola/rak 1" />
@@ -49,6 +55,20 @@ export default function MasterDataPage() {
           <Card name="Gondola/Rak 1" desc="Deskripsi gondola/rak 1" />
         </div>
       </div>
+      <Modal isOpen={showModalAddCategory} onClose={() => setShowModalAddCategory(false)} title="Tambah Kategori">
+        <form action="" className="flex flex-col gap-3">
+          <Input label="Nama Kategori" placeholder="Masukkan nama kategori" />
+          <Input label="Deskripsi Kategori" placeholder="Masukkan deskripsi kategori" />
+          <Button submit type="primary">Simpan</Button>
+        </form>
+      </Modal>
+      <Modal isOpen={showModalAddGondola} onClose={() => setShowModalAddGondola(false)} title="Tambah Gondola/Rak">
+        <form action="" className="flex flex-col gap-3">
+          <Input label="Nama Gondola/Rak" placeholder="Masukkan nama gondola/rak" />
+          <Input label="Deskripsi Gondola/Rak" placeholder="Masukkan deskripsi gondola/rak" />
+          <Button submit type="primary">Simpan</Button>
+        </form>
+      </Modal>
     </div>
   );
 }

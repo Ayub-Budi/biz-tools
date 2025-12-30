@@ -4,9 +4,18 @@ import Button from "@/components/button";
 import Card from "./component/card";
 import Modal from "@/components/partial/modal";
 import Input from "@/components/input";
+import Dropdown from "@/components/dropdown";
 
 export default function UsersPage() {
   const [showModalAdd, setShowModalAdd] = useState(false);
+  const optionsRole = [
+    { label: "Admin", value: "admin" },
+    { label: "User", value: "user" },
+  ];
+  const optionsGender = [
+    { label: "Laki-laki", value: "male" },
+    { label: "Perempuan", value: "female" },
+  ]
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
@@ -87,8 +96,10 @@ export default function UsersPage() {
             type="password"
             placeholder="Masukkan password"
           />
-          <Input label="Gender" type="text" placeholder="Masukkan gender" />
-          <Input label="Role" type="text" placeholder="Masukkan role" />
+          {/* <Input label="Gender" type="text" placeholder="Masukkan gender" /> */}
+          <Dropdown label="Gender" placeholder="Pilih gender" options={optionsGender} />
+          {/* <Input label="Role" type="text" placeholder="Masukkan role" /> */}
+          <Dropdown label="Role" placeholder="Pilih role" options={optionsRole} />
           <Button submit type="primary" className="w-full">
             Tambah User
           </Button>

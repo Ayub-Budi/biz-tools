@@ -6,10 +6,53 @@ import Modal from "@/components/partial/modal";
 import Input from "@/components/input";
 import Camera from "@/components/partial/camera";
 import Icon from "@/components/partial/icon";
+import Dropdown from "@/components/dropdown";
 
 export default function StokPage() {
   const [showModalAdd, setShowModalAdd] = useState(false);
   const [showSuggest, setShowSuggest] = useState(false);
+  const [form, setForm] = useState({
+    code: "",
+    name: "",
+    category: "",
+    no_gondola: "",
+  });
+
+  const optionCategory = [
+    {
+      label: "Category 1",
+      value: "category-1",
+    },
+    {
+      label: "Category 2",
+      value: "category-2",
+    },
+    {
+      label: "Category 3",
+      value: "category-3",
+    },
+  ];
+
+  const optionNoGondola = [
+    {
+      label: "A1",
+      value: "A1",
+    },
+    {
+      label: "A2",
+      value: "A2",
+    },
+    {
+      label: "A3",
+      value: "A3",
+    },
+  ];
+
+  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
@@ -80,16 +123,41 @@ export default function StokPage() {
         onClose={() => setShowModalAdd(false)}
       >
         <div className="flex flex-col gap-3">
-          <Input label="ID Stock" placeholder="ID Stock" />
-          <Input label="Nama Stock" placeholder="Nama Stock" />
-          <Input label="Category Stock" placeholder="Category Stock" />
-          <Input label="Nomor Rak" placeholder="Nomor Rak" />
+          <Input
+            label="ID Stock"
+            value={form.code}
+            name="code"
+            placeholder="ID Stock"
+            onChange={handleFormChange}
+          />
+
+          <Input
+            label="Nama Stock"
+            value={form.name}
+            placeholder="Nama Stock"
+            name="name"
+            onChange={handleFormChange}
+          />
+          <Dropdown
+            label="Category Stock"
+            options={optionCategory}
+            value={form.category}
+            placeholder="Category Stock"
+            onChange={(value) => setForm((prev) => ({ ...prev, category: value }))}
+          />
+          <Dropdown
+            label="Nomor Rak"
+            options={optionNoGondola}
+            value={form.no_gondola}
+            placeholder="Nomor Rak"
+            onChange={(value) => setForm((prev) => ({ ...prev, no_gondola: value }))}
+          />
           <button
             className="bg-blue-500 text-white rounded-full overflow-hidden relative p-1 cursor-pointer"
             onClick={() => setShowSuggest(true)}
           >
             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full aspect-square animate-spin bg-conic/decreasing from-violet-700 via-lime-300 to-violet-700"></div>
-            <div className="relative z-10 w-full h-full bg-black rounded-full p-2">
+            <div className="relative w-full h-full bg-black rounded-full p-2">
               suggest stock
             </div>
           </button>

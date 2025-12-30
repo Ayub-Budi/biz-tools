@@ -8,12 +8,14 @@ export default function Input({
   type = "text",
   placeholder,
   value,
+  name,
   onChange,
 }: {
   label: string;
   type?: Type;
   placeholder?: string;
   value?: string;
+  name?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -25,6 +27,7 @@ export default function Input({
           className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring focus:border-blue-300"
           value={value}
           onChange={onChange}
+          name={name}
           type={type}
           placeholder={placeholder}
           {...(type === "password" && { type: showPassword ? "text" : "password" })}

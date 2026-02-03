@@ -6,6 +6,58 @@ import Modal from "@/components/partial/modal";
 import Input from "@/components/input";
 import Dropdown from "@/components/dropdown";
 
+const users = [
+  {
+    id: 1,
+    name: "John Doe",
+    gender: "male",
+    email: "john.doe@example.com",
+    role: "admin",
+    img: "/img/profile/male1.jpg",
+  },
+  {
+    id: 2,
+    name: "Jane Smith",
+    gender: "female",
+    email: "jane.smith@example.com",
+    role: "editor",
+    img: "/img/profile/female1.jpg",
+  },
+  {
+    id: 3,
+    name: "Michael Brown",
+    gender: "male",
+    email: "michael.brown@example.com",
+    role: "user",
+    img: "/img/profile/male2.jpg",
+  },
+  {
+    id: 4,
+    name: "Emily Johnson",
+    gender: "female",
+    email: "emily.johnson@example.com",
+    role: "user",
+    img: "/img/profile/female3.jpg",
+  },
+  {
+    id: 5,
+    name: "David Wilson",
+    gender: "male",
+    email: "david.wilson@example.com",
+    role: "moderator",
+    img: "/img/profile/male3.png",
+  },
+  {
+    id: 6,
+    name: "Sophia Martinez",
+    gender: "female",
+    email: "sophia.martinez@example.com",
+    role: "admin",
+    img: "/img/profile/female2.jpg",
+  },
+];
+
+
 export default function UsersPage() {
   const [showModalAdd, setShowModalAdd] = useState(false);
   const optionsRole = [
@@ -15,7 +67,7 @@ export default function UsersPage() {
   const optionsGender = [
     { label: "Laki-laki", value: "male" },
     { label: "Perempuan", value: "female" },
-  ]
+  ];
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
@@ -28,60 +80,19 @@ export default function UsersPage() {
         </Button>
       </div>
       <div className="grid grid-cols-3 gap-6">
-        <Card
-          user={{
-            id: 1,
-            name: "John Doe",
-            gender: "male",
-            email: "3o6t2@example.com",
-            role: "admin",
-          }}
-        />
-        <Card
-          user={{
-            id: 1,
-            name: "John Doe",
-            gender: "female",
-            email: "3o6t2@example.com",
-            role: "admin",
-          }}
-        />
-        <Card
-          user={{
-            id: 1,
-            name: "John Doe",
-            gender: "male",
-            email: "3o6t2@example.com",
-            role: "admin",
-          }}
-        />
-        <Card
-          user={{
-            id: 1,
-            name: "John Doe",
-            gender: "female",
-            email: "3o6t2@example.com",
-            role: "admin",
-          }}
-        />
-        <Card
-          user={{
-            id: 1,
-            name: "John Doe",
-            gender: "male",
-            email: "3o6t2@example.com",
-            role: "admin",
-          }}
-        />
-        <Card
-          user={{
-            id: 1,
-            name: "John Doe",
-            gender: "female",
-            email: "3o6t2@example.com",
-            role: "admin",
-          }}
-        />
+        {users.map((user) => (
+          <Card
+            key={user.id}
+            user={{
+              id: user.id,
+              name: user.name,
+              gender: user.gender as "male" | "female",
+              email: user.email,
+              role: user.role,
+              img: user.img,
+            }}
+          />
+        ))}
       </div>
       <Modal
         title="Tambah User"
@@ -97,9 +108,17 @@ export default function UsersPage() {
             placeholder="Masukkan password"
           />
           {/* <Input label="Gender" type="text" placeholder="Masukkan gender" /> */}
-          <Dropdown label="Gender" placeholder="Pilih gender" options={optionsGender} />
+          <Dropdown
+            label="Gender"
+            placeholder="Pilih gender"
+            options={optionsGender}
+          />
           {/* <Input label="Role" type="text" placeholder="Masukkan role" /> */}
-          <Dropdown label="Role" placeholder="Pilih role" options={optionsRole} />
+          <Dropdown
+            label="Role"
+            placeholder="Pilih role"
+            options={optionsRole}
+          />
           <Button submit type="primary" className="w-full">
             Tambah User
           </Button>

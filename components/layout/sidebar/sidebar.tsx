@@ -9,7 +9,7 @@ export default function SidebarLayout() {
     <div className="bg-white flex flex-col w-75 h-full p-3 rounded-xl shadow-lg">
       <div className="flex gap-3 items-center mb-6">
         <p className="font-bold text-xl">
-          Sidebar Header
+          Biz Tools
         </p>
       </div>
       <div>

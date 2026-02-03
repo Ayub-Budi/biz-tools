@@ -15,8 +15,8 @@ export default function DashboardLayout() {
       </div>
       <div className="flex items-center gap-3">
         <div>
-          <p className="font-bold text-xl">Navbar</p>
-          <p className="text-xs text-gray-500">Dashboard</p>
+          <p className="font-bold text-xl">Budi</p>
+          <p className="text-xs text-gray-500">Admin</p>
         </div>
         <div className="w-10 h-10 bg-gray-300 rounded-full"></div>
       </div>

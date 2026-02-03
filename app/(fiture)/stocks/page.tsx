@@ -4,6 +4,7 @@ import Card from "./components/card";
 import { useState } from "react";
 import Modal from "@/components/partial/modal";
 import Input from "@/components/input";
+import FileInput from "@/components/file-input";
 import Camera from "@/components/partial/camera";
 import Icon from "@/components/partial/icon";
 import Dropdown from "@/components/dropdown";
@@ -11,25 +12,85 @@ import Dropdown from "@/components/dropdown";
 export default function StokPage() {
   const [showModalAdd, setShowModalAdd] = useState(false);
   const [showSuggest, setShowSuggest] = useState(false);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<{
+    code: string;
+    name: string;
+    category: string;
+    no_gondola: string;
+    image: File | null;
+  }>({
     code: "",
     name: "",
     category: "",
     no_gondola: "",
+    image: null,
   });
+
+  const stocks = [
+    {
+      id: "1",
+      name: "Daging Sapi",
+      category: "daging",
+      no_gondola: "A1",
+      image: "/img/stok/daging-sapi.jpg",
+    },
+    {
+      id: "2",
+      name: "Bayam Segar",
+      category: "sayur",
+      no_gondola: "B1",
+      image: "/img/stok/bayam.jpg",
+    },
+    {
+      id: "3",
+      name: "Wortel",
+      category: "sayur",
+      no_gondola: "B2",
+      image: "/img/stok/wortel.jpg",
+    },
+    {
+      id: "4",
+      name: "Susu Coklat",
+      category: "susu",
+      no_gondola: "C2",
+      image: "/img/stok/susu.jpg",
+    },
+    {
+      id: "5",
+      name: "Garam Halus",
+      category: "bumbu",
+      no_gondola: "D1",
+      image: "/img/stok/garam.jpg",
+    },
+    {
+      id: "6",
+      name: "Air Mineral",
+      category: "minuman",
+      no_gondola: "E1",
+      image: "/img/stok/air-mineral.jpg",
+    },
+  ];
 
   const optionCategory = [
     {
-      label: "Category 1",
-      value: "category-1",
+      label: "Daging",
+      value: "daging",
     },
     {
-      label: "Category 2",
-      value: "category-2",
+      label: "Sayur",
+      value: "sayur",
     },
     {
-      label: "Category 3",
-      value: "category-3",
+      label: "Susu",
+      value: "susu",
+    },
+    {
+      label: "Bumbu",
+      value: "bumbu",
+    },
+    {
+      label: "Minuman",
+      value: "minuman",
     },
   ];
 
@@ -43,8 +104,36 @@ export default function StokPage() {
       value: "A2",
     },
     {
-      label: "A3",
-      value: "A3",
+      label: "B1",
+      value: "B1",
+    },
+    {
+      label: "B2",
+      value: "B2",
+    },
+    {
+      label: "C1",
+      value: "C1",
+    },
+    {
+      label: "C2",
+      value: "C2",
+    },
+    {
+      label: "D1",
+      value: "D1",
+    },
+    {
+      label: "D2",
+      value: "D2",
+    },
+    {
+      label: "E1",
+      value: "E1",
+    },
+    {
+      label: "E2",
+      value: "E2",
     },
   ];
 
@@ -67,54 +156,9 @@ export default function StokPage() {
         </div>
       </div>
       <div className="grid grid-cols-3 gap-6">
-        <Card
-          stock={{
-            id: "1",
-            name: "Stock 1",
-            category: "Category 1",
-            no_gondola: "A1",
-          }}
-        />
-        <Card
-          stock={{
-            id: "1",
-            name: "Stock 1",
-            category: "Category 1",
-            no_gondola: "A1",
-          }}
-        />
-        <Card
-          stock={{
-            id: "1",
-            name: "Stock 1",
-            category: "Category 1",
-            no_gondola: "A1",
-          }}
-        />
-        <Card
-          stock={{
-            id: "1",
-            name: "Stock 1",
-            category: "Category 1",
-            no_gondola: "A1",
-          }}
-        />
-        <Card
-          stock={{
-            id: "1",
-            name: "Stock 1",
-            category: "Category 1",
-            no_gondola: "A1",
-          }}
-        />
-        <Card
-          stock={{
-            id: "1",
-            name: "Stock 1",
-            category: "Category 1",
-            no_gondola: "A1",
-          }}
-        />
+        {stocks.map((stock) => (
+          <Card key={stock.id} stock={stock} />
+        ))}
       </div>
 
       <Modal
@@ -143,14 +187,22 @@ export default function StokPage() {
             options={optionCategory}
             value={form.category}
             placeholder="Category Stock"
-            onChange={(value) => setForm((prev) => ({ ...prev, category: value }))}
+            onChange={(value) =>
+              setForm((prev) => ({ ...prev, category: value }))
+            }
           />
           <Dropdown
             label="Nomor Rak"
             options={optionNoGondola}
             value={form.no_gondola}
             placeholder="Nomor Rak"
-            onChange={(value) => setForm((prev) => ({ ...prev, no_gondola: value }))}
+            onChange={(value) =>
+              setForm((prev) => ({ ...prev, no_gondola: value }))
+            }
+          />
+          <FileInput
+            label="Upload Dokumen"
+            onChange={(file) => setForm((prev) => ({ ...prev, image: file }))}
           />
           <button
             className="bg-blue-500 text-white rounded-full overflow-hidden relative p-1 cursor-pointer"
@@ -161,6 +213,9 @@ export default function StokPage() {
               suggest stock
             </div>
           </button>
+          <Button>
+            Tambah Stock
+          </Button>
         </div>
         {showSuggest && (
           <div className="fixed inset-0 bg-white px-3 py-6 flex flex-col gap-6 items-center z-20">

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 
 import { Eye, EyeOff } from 'lucide-react';
-type Type = "text" | "date" | "email" | "password";
+type Type = "text" | "date" | "email" | "password"|"number";
 export default function Input({
   label,
   type = "text",
@@ -10,6 +10,7 @@ export default function Input({
   value,
   name,
   onChange,
+  required
 }: {
   label: string;
   type?: Type;
@@ -17,6 +18,7 @@ export default function Input({
   value?: string;
   name?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  required?: boolean
 }) {
   const [showPassword, setShowPassword] = useState(false);
   return (
@@ -29,6 +31,7 @@ export default function Input({
           onChange={onChange}
           name={name}
           type={type}
+          required={required}
           placeholder={placeholder}
           {...(type === "password" && { type: showPassword ? "text" : "password" })}
         />

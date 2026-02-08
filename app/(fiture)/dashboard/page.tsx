@@ -1,47 +1,76 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import LabelValue from "./component/label-value";
 import Card from "./component/card";
 import MultipelDropdown from "@/components/multipel-dropdown";
+
 export default function DashboardPage() {
   const [value, setValue] = useState<string[]>([]);
-  const expiredStock = [
-    { name: "Ayam", quantity: 10, no_gondola: "A.01" },
-    { name: "Daging", quantity: 5, no_gondola: "A.02" },
-    { name: "Gula", quantity: 8, no_gondola: "A.03" },
-    { name: "Kopi", quantity: 12, no_gondola: "A.04" },
-    { name: "Teh", quantity: 15, no_gondola: "A.05" },
-  ];
+  const [stats, setStats] = useState({ totalUsers: 0, totalStock: 0, expiredStock: 0, lowStock: 0 });
+  const [listExpired, setListExpired] = useState([]);
+  const [listLow, setListLow] = useState([]);
+  const [options, setOptions] = useState([]);
+  const [analysis, setAnalysis] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const lowStock = [
-    { name: "Telur", quantity: 3, no_gondola: "B.01" },
-    { name: "Bawang", quantity: 5, no_gondola: "B.02" },
-    { name: "Kentang", quantity: 2, no_gondola: "B.03" },
-    { name: "Kacang", quantity: 4, no_gondola: "B.04" },
-    { name: "Tempe", quantity: 1, no_gondola: "B.05" },
-  ];
+  // 1. Ambil data statistik dan list untuk Card saat halaman dimuat
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [resCount, resExp, resLow, resStock] = await Promise.all([
+          fetch("/api/dashboard/count"),
+          fetch("/api/dashboard/expired"),
+          fetch("/api/dashboard/low-stock"),
+          fetch("/api/stok"),
+        ]);
 
-  const option = [
-    { label: "Ayam", value: "001" },
-    { label: "Daging", value: "002" },
-    { label: "Gula", value: "003" },
-    { label: "Kopi", value: "004" },
-    { label: "Teh", value: "005" },
-    { label: "Telur", value: "006" },
-  ];
+        setStats(await resCount.json());
+        setListExpired(await resExp.json());
+        setListLow(await resLow.json());
+        
+        // Mengisi pilihan dropdown dari data stok asli
+        const stockData = await resStock.json();
+        setOptions(stockData.map((s: any) => ({ label: s.name, value: s.id })));
+      } catch (error) {
+        console.error("Gagal memuat data dashboard");
+      }
+    };
+    fetchData();
+  }, []);
+
+  // 2. Fungsi untuk memanggil Gemini AI
+  const handleAnalyze = async () => {
+    if (value.length === 0) return alert("Pilih minimal 1 produk");
+    
+    setLoading(true);
+    try {
+      // Mengirim ID produk yang dipilih ke API Analyze
+      const res = await fetch("/api/dashboard/analyze", {
+        method: "POST",
+        body: JSON.stringify({ ids: value }),
+      });
+      const data = await res.json();
+      setAnalysis(data.analysis);
+    } catch (error) {
+      alert("Gagal menganalisa stok");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-4 gap-3">
-        <LabelValue label="Total Users" value="10" />
-        <LabelValue label="Total Stock" value="100" />
-        <LabelValue label="Expired Stock" value="10" />
-        <LabelValue label="Low Stock" value="5" />
+        <LabelValue label="Total Users" value={stats.totalUsers.toString()} />
+        <LabelValue label="Total Stock" value={stats.totalStock.toString()} />
+        <LabelValue label="Expired Stock" value={stats.expiredStock.toString()} />
+        <LabelValue label="Low Stock" value={stats.lowStock.toString()} />
       </div>
 
       <div className="flex gap-4">
-        <Card title="Expired Stock" data={expiredStock} />
-        <Card title="Low Stock" data={lowStock} />
+        {/* Menggunakan data asli dari API */}
+        <Card title="Expired Stock" data={listExpired} />
+        <Card title="Low Stock" data={listLow} />
       </div>
 
       <div className="flex flex-col gap-4">
@@ -49,35 +78,35 @@ export default function DashboardPage() {
         <div className="flex gap-4 items-center justify-center">
           <MultipelDropdown
             label="Pilih Produk"
-            options={option}
+            options={options}
             placeholder="pilih max 10"
             value={value}
             onChange={setValue}
             maxSelect={10}
           />
-          <button className="bg-blue-500 text-white rounded-full overflow-hidden relative p-1 cursor-pointer h-fit">
+          <button 
+            onClick={handleAnalyze}
+            disabled={loading}
+            className="bg-blue-500 text-white rounded-full overflow-hidden relative p-1 cursor-pointer h-fit min-w-24"
+          >
             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full aspect-square animate-spin bg-conic/decreasing from-violet-700 via-lime-300 to-violet-700"></div>
             <div className="relative w-full h-full bg-black rounded-full p-2">
-              Analisa
+              {loading ? "..." : "Analisa"}
             </div>
           </button>
         </div>
-        {/* <div className="border-2 border-blue-500 rounded-xl p-3">
-          <p className="font-semibold text-lg">Hasil analisa</p>
-          <p>
-            Berdasarkan hasil analisa stok, produk Ayam, Daging, dan Gula
-            memiliki tingkat permintaan yang tinggi serta perputaran stok yang
-            cepat dan konsisten, sehingga diperlukan penambahan stok untuk
-            mencegah terjadinya kekosongan dan menjaga kelancaran operasional.
-            Sementara itu, produk Kopi dan Teh menunjukkan tingkat konsumsi yang
-            relatif rendah dengan stok yang masih mencukupi, sehingga disarankan
-            untuk mengurangi jumlah pengadaan sementara guna menghindari
-            penumpukan dan meningkatkan efisiensi penyimpanan. Adapun produk
-            Telur berada dalam kondisi stok yang seimbang antara persediaan dan
-            pemakaian, sehingga tidak memerlukan penyesuaian stok dalam waktu
-            dekat.
-          </p>
-        </div> */}
+
+        {/* Menampilkan Hasil Analisa AI */}
+        {analysis && (
+          <div className="border-2 border-blue-500 rounded-xl p-3 bg-blue-50/10">
+            <p className="font-semibold text-lg text-blue-600 flex items-center gap-2">
+              ✨ Hasil Analisa Gemini AI
+            </p>
+            <p className="whitespace-pre-wrap mt-2 text-gray-700 leading-relaxed">
+              {analysis}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

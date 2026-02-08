@@ -6,6 +6,7 @@ export default function PrimaryButton({
   type,
   submit,
   className,
+  disabled
 }: {
   children: React.ReactNode;
   onClick?: () => void;
@@ -13,6 +14,7 @@ export default function PrimaryButton({
   type?: Type;
   submit?: boolean;
   className?: string;
+  disabled?: boolean
 }) {
   const color = {
     primary : 'bg-blue-500 hover:bg-blue-600 text-white',
@@ -34,6 +36,7 @@ export default function PrimaryButton({
       onClick={onClick}
       className={`${color[type || 'primary']} font-bold py-2 px-4 rounded ${outline ? outlineColor[type || 'primary'] : ''} ${className || ''}`}
       type={submit ? 'submit' : 'button'}
+      disabled={disabled}
     >
       {children}
     </button>

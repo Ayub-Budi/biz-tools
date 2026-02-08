@@ -1,7 +1,7 @@
 "use client";
 import Button from "@/components/button";
 import Card from "./components/card";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Modal from "@/components/partial/modal";
 import Input from "@/components/input";
 import FileInput from "@/components/file-input";
@@ -10,136 +10,111 @@ import Icon from "@/components/partial/icon";
 import Dropdown from "@/components/dropdown";
 
 export default function StokPage() {
+  const [stocks, setStocks] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [gondolas, setGondolas] = useState<any[]>([]);
+  
   const [showModalAdd, setShowModalAdd] = useState(false);
   const [showSuggest, setShowSuggest] = useState(false);
-  const [form, setForm] = useState<{
-    code: string;
-    name: string;
-    category: string;
-    no_gondola: string;
-    image: File | null;
-  }>({
-    code: "",
+  const [loading, setLoading] = useState(false);
+  const [isMagicLoading, setIsMagicLoading] = useState(false); // State untuk loading AI
+
+  const [form, setForm] = useState({
     name: "",
-    category: "",
-    no_gondola: "",
-    image: null,
+    category_id: "",
+    gondola_id: "",
+    countIn: "0",
+    expiredAt: "",
+    image: "",
   });
 
-  const stocks = [
-    {
-      id: "1",
-      name: "Daging Sapi",
-      category: "daging",
-      no_gondola: "A1",
-      image: "/img/stok/daging-sapi.jpg",
-    },
-    {
-      id: "2",
-      name: "Bayam Segar",
-      category: "sayur",
-      no_gondola: "B1",
-      image: "/img/stok/bayam.jpg",
-    },
-    {
-      id: "3",
-      name: "Wortel",
-      category: "sayur",
-      no_gondola: "B2",
-      image: "/img/stok/wortel.jpg",
-    },
-    {
-      id: "4",
-      name: "Susu Coklat",
-      category: "susu",
-      no_gondola: "C2",
-      image: "/img/stok/susu.jpg",
-    },
-    {
-      id: "5",
-      name: "Garam Halus",
-      category: "bumbu",
-      no_gondola: "D1",
-      image: "/img/stok/garam.jpg",
-    },
-    {
-      id: "6",
-      name: "Air Mineral",
-      category: "minuman",
-      no_gondola: "E1",
-      image: "/img/stok/air-mineral.jpg",
-    },
-  ];
+  // 1. Ambil data dari API
+  const fetchData = async () => {
+    try {
+      const [resStock, resCat, resGon] = await Promise.all([
+        fetch("/api/stok"),
+        fetch("/api/categories"),
+        fetch("/api/gondolas"),
+      ]);
+      
+      const dataStock = await resStock.json();
+      setStocks(Array.isArray(dataStock) ? dataStock : []);
+      
+      const dataCat = await resCat.json();
+      setCategories(Array.isArray(dataCat) ? dataCat.map((c: any) => ({ label: c.name, value: c.id })) : []);
+      
+      const dataGon = await resGon.json();
+      setGondolas(Array.isArray(dataGon) ? dataGon.map((g: any) => ({ label: g.code, value: g.id })) : []);
+    } catch (error) {
+      console.error("Gagal mengambil data:", error);
+    }
+  };
 
-  const optionCategory = [
-    {
-      label: "Daging",
-      value: "daging",
-    },
-    {
-      label: "Sayur",
-      value: "sayur",
-    },
-    {
-      label: "Susu",
-      value: "susu",
-    },
-    {
-      label: "Bumbu",
-      value: "bumbu",
-    },
-    {
-      label: "Minuman",
-      value: "minuman",
-    },
-  ];
+  useEffect(() => {
+    fetchData();
+  }, []);
 
-  const optionNoGondola = [
-    {
-      label: "A1",
-      value: "A1",
-    },
-    {
-      label: "A2",
-      value: "A2",
-    },
-    {
-      label: "B1",
-      value: "B1",
-    },
-    {
-      label: "B2",
-      value: "B2",
-    },
-    {
-      label: "C1",
-      value: "C1",
-    },
-    {
-      label: "C2",
-      value: "C2",
-    },
-    {
-      label: "D1",
-      value: "D1",
-    },
-    {
-      label: "D2",
-      value: "D2",
-    },
-    {
-      label: "E1",
-      value: "E1",
-    },
-    {
-      label: "E2",
-      value: "E2",
-    },
-  ];
+  // --- FUNGSI SUGGEST MAGIC (MANUAL) ---
+  const handleManualMagic = async () => {
+    if (!form.image) {
+      alert("Harap upload foto terlebih dahulu sebelum menekan Suggest Stock");
+      return;
+    }
 
-  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setIsMagicLoading(true);
+    try {
+      const res = await fetch("/api/stok/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filePath: form.image }),
+      });
+
+      if (!res.ok) throw new Error("Gagal menganalisa");
+
+      const result = await res.json();
+
+      // Isi form otomatis berdasarkan hasil analisa Gemini
+      setForm((prev) => ({
+        ...prev,
+        name: result.name || prev.name,
+        category_id: result.category_id || prev.category_id,
+      }));
+    } catch (error) {
+      console.error("Magic Error:", error);
+      alert("Gagal menganalisa gambar.");
+    } finally {
+      setIsMagicLoading(false);
+    }
+  };
+
+  // 2. Simpan Data ke Database
+  const handleSubmit = async () => {
+    if (!form.name || !form.category_id || !form.gondola_id) {
+      alert("Harap isi Nama, Kategori, dan Nomor Rak");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/stok", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      if (res.ok) {
+        await fetchData(); 
+        setShowModalAdd(false);
+        setForm({ name: "", category_id: "", gondola_id: "", countIn: "0", expiredAt: "", image: "" });
+      } else {
+        const errorRes = await res.json();
+        alert(errorRes.message || "Gagal menambah stok");
+      }
+    } catch (error) {
+      alert("Terjadi kesalahan server");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -155,10 +130,15 @@ export default function StokPage() {
           </Button>
         </div>
       </div>
+
       <div className="grid grid-cols-3 gap-6">
-        {stocks.map((stock) => (
-          <Card key={stock.id} stock={stock} />
-        ))}
+        {stocks.length > 0 ? (
+          stocks.map((stock: any) => (
+            <Card key={stock.id} stock={stock} />
+          ))
+        ) : (
+          <p className="col-span-3 text-center text-gray-500 py-10">Belum ada data stok.</p>
+        )}
       </div>
 
       <Modal
@@ -168,72 +148,66 @@ export default function StokPage() {
       >
         <div className="flex flex-col gap-3">
           <Input
-            label="ID Stock"
-            value={form.code}
-            name="code"
-            placeholder="ID Stock"
-            onChange={handleFormChange}
-          />
-
-          <Input
             label="Nama Stock"
             value={form.name}
             placeholder="Nama Stock"
-            name="name"
-            onChange={handleFormChange}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
+          
           <Dropdown
             label="Category Stock"
-            options={optionCategory}
-            value={form.category}
+            options={categories}
+            value={form.category_id}
             placeholder="Category Stock"
-            onChange={(value) =>
-              setForm((prev) => ({ ...prev, category: value }))
-            }
+            onChange={(value) => setForm((prev) => ({ ...prev, category_id: value }))}
           />
+
           <Dropdown
             label="Nomor Rak"
-            options={optionNoGondola}
-            value={form.no_gondola}
+            options={gondolas}
+            value={form.gondola_id}
             placeholder="Nomor Rak"
-            onChange={(value) =>
-              setForm((prev) => ({ ...prev, no_gondola: value }))
-            }
+            onChange={(value) => setForm((prev) => ({ ...prev, gondola_id: value }))}
           />
+
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Jumlah Masuk"
+              type="number"
+              value={form.countIn}
+              onChange={(e) => setForm({ ...form, countIn: e.target.value })}
+            />
+            <Input
+              label="Tanggal Kadaluarsa"
+              type="date"
+              value={form.expiredAt}
+              onChange={(e) => setForm({ ...form, expiredAt: e.target.value })}
+            />
+          </div>
+
           <FileInput
             label="Upload Dokumen"
-            onChange={(file) => setForm((prev) => ({ ...prev, image: file }))}
+            onChange={(url) => setForm((prev) => ({ ...prev, image: url }))}
           />
+
+          {/* Tombol Suggest - Tampilan Tetap Sesuai Desain Anda */}
           <button
-            className="bg-blue-500 text-white rounded-full overflow-hidden relative p-1 cursor-pointer"
-            onClick={() => setShowSuggest(true)}
+            type="button"
+            className="bg-blue-500 text-white rounded-full overflow-hidden relative p-1 cursor-pointer disabled:opacity-70"
+            onClick={handleManualMagic}
+            disabled={isMagicLoading}
           >
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full aspect-square animate-spin bg-conic/decreasing from-violet-700 via-lime-300 to-violet-700"></div>
-            <div className="relative w-full h-full bg-black rounded-full p-2">
-              suggest stock
+            {/* Animasi spin hanya jalan saat loading */}
+            <div className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full aspect-square bg-conic/decreasing from-violet-700 via-lime-300 to-violet-700 ${isMagicLoading ? 'animate-spin' : 'hidden'}`}></div>
+            <div className="relative w-full h-full bg-black rounded-full p-2 text-center text-xs font-bold uppercase">
+              {isMagicLoading ? "Menganalisa..." : "suggest stock ✨"}
             </div>
           </button>
-          <Button>
-            Tambah Stock
+
+          <Button onClick={handleSubmit} disabled={loading || isMagicLoading} type="primary" className="w-full">
+            {loading ? "Saving..." : "Tambah Stock"}
           </Button>
         </div>
-        {showSuggest && (
-          <div className="fixed inset-0 bg-white px-3 py-6 flex flex-col gap-6 items-center z-20">
-            <div className="flex flex-col items-center gap-1 w-full">
-              <div className="flex items-center justify-end w-full">
-                <button onClick={() => setShowSuggest(false)}>
-                  <Icon name="CircleX" />
-                </button>
-              </div>
-              <p className="text-2xl font-bold">
-                Ambil foto dan lihat keajaiban
-              </p>
-            </div>
-            <div className="max-w-120">
-              <Camera active={showSuggest} />
-            </div>
-          </div>
-        )}
       </Modal>
     </div>
   );
